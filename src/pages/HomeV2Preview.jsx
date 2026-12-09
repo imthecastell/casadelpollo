@@ -1501,7 +1501,7 @@ export default function HomeV2Preview() {
   const cocFinMostradoAsistente = obtenerCocFinEfectivo(cocFin, cocFinSabado)
 
   function elegirHoraAsistente(hora) {
-    patchAsistente({ hora, asap: false })
+    patchAsistente({ hora, asap: false, avisoHora: '' })
   }
   function elegirAsapAsistente() {
     patchAsistente({ asap: true, hora: null })
@@ -1520,6 +1520,21 @@ export default function HomeV2Preview() {
 
   async function confirmarAsistente() {
     if (!puedeConfirmarAsistente || asistente.enviando) return
+    // La hora de recogida se elige un rato antes de confirmar (a veces mucho antes): se vuelve a calcular con la
+    // hora de ahora, no con la de la última pantalla dibujada, y si la elegida ya no alcanza con el tiempo de
+    // preparación se regresa a escoger otra en vez de mandar un pedido con una hora imposible.
+    if (!asistente.asap && asistente.hora) {
+      const horasAhora = ventanaDePedidos(schedule).cerrada
+        ? []
+        : generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado)
+      if (!horasAhora.includes(asistente.hora)) {
+        patchAsistente({
+          paso: 6, hora: null, asap: false,
+          avisoHora: `La hora que elegiste (${formatearHora12(asistente.hora)}) ya no alcanza con el tiempo de preparación. Elige otra hora para tu pedido.`,
+        })
+        return
+      }
+    }
     patchAsistente({ enviando: true, errorEnvio: '' })
     const datosCliente = { nombre: asistente.nombre.trim(), telefono: asistente.telefono.trim(), notas: (asistente.notas || '').trim() }
     // Sucursales sin pedidos en línea reciben el pedido por WhatsApp; en modo
@@ -1534,6 +1549,12 @@ export default function HomeV2Preview() {
       limpiarCarrito()
       patchAsistente({ enviando: false, confirmado: true, numeroOrden: orden.order_number, mensajeWhatsapp, paso: 8 })
     } catch (e) {
+      // El servidor también revisa la hora (con su propio reloj): si la rechaza se vuelve a la pantalla de horas.
+      if (e?.status === 409 && e?.body?.error === 'hora_no_disponible') {
+        patchAsistente({ enviando: false, paso: 6, hora: null, asap: false,
+          avisoHora: `${e.body.mensaje || 'Esa hora ya no está disponible.'} Elige otra hora para tu pedido.` })
+        return
+      }
       const cerrada = e?.status === 409 && e?.body?.error === 'sucursal_cerrada'
       patchAsistente({ enviando: false, errorEnvio: cerrada
         ? `${e.body.mensaje || 'Esta sucursal no está recibiendo pedidos ahora.'} Revisa el horario de la sucursal.`
@@ -2783,6 +2804,7 @@ export default function HomeV2Preview() {
                         </p>
                       ) : (
                         <>
+                          {asistente.avisoHora && <p className="v2-asistente-error">{asistente.avisoHora}</p>}
                           <div className={`v2-asistente-ruleta-label${asapValido ? ' apagado' : ''}`}>O elige tu hora</div>
                           <RuletaHoras
                             horas={horariosAsistente}
