@@ -209,6 +209,36 @@
 .v2-franja-cenas:hover .v2-franja-cenas-cta, .v2-franja-cenas:focus-visible .v2-franja-cenas-cta { background: #fff; }
 .v2-franja-cenas:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
 
+/* ---- Cuenta regresiva de las cenas de fin de año (centrada, grande, sin cerrar) ---- */
+.v2-cuenta-cenas {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  margin: 8px 0 14px; padding: 22px 14px 18px; border-radius: 22px; text-decoration: none; color: #fff;
+  background-color: var(--rojo-oscuro);
+  background-image: var(--v2-grano),
+    radial-gradient(ellipse 90% 80% at 50% -20%, var(--rojo-claro) 0%, transparent 62%),
+    radial-gradient(ellipse 80% 70% at 100% 120%, var(--cafe) 0%, transparent 62%);
+  background-blend-mode: overlay, normal, normal;
+  box-shadow: var(--sombra);
+}
+.v2-cuenta-cenas-titulo {
+  font-family: var(--font-title); font-weight: 800; font-size: clamp(20px, 6.2vw, 30px); line-height: 1.1;
+  text-wrap: balance; color: var(--dorado-claro);
+}
+.v2-cuenta-cenas-reloj { display: flex; justify-content: center; gap: clamp(6px, 2vw, 12px); width: 100%; }
+.v2-cuenta-cenas-caja {
+  flex: 1 1 0; max-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px 8px; border-radius: 14px; background: rgba(255, 247, 234, .12); border: 1px solid rgba(255, 247, 234, .22);
+}
+.v2-cuenta-cenas-num {
+  font-family: var(--font-title); font-weight: 800; font-size: clamp(30px, 10vw, 52px); line-height: 1;
+  font-variant-numeric: tabular-nums; color: #fff;
+}
+.v2-cuenta-cenas-etq {
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--crema); opacity: .85;
+}
+.v2-cuenta-cenas-meta { font-size: 13px; color: var(--crema); opacity: .92; }
+.v2-cuenta-cenas:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+
 /* ---- Slide del hero: foto a toda la pantalla + tarjeta flotante ----
    La foto manda de principio a fin (protagonista, como se pidió desde
    el inicio); el texto vive en su propia tarjeta opaca que flota encima

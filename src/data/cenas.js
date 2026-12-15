@@ -170,6 +170,20 @@ export function usePreciosCatalogo() {
   return precios
 }
 
+/* Cuenta regresiva del inicio. Va en orden: primero cuenta hacia la Navidad; al llegar a la hora, pasa sola a
+   contar hacia el Año Nuevo; al llegar a la última fecha desaparece. Para cambiar textos o fechas, edita aquí.
+   Las fechas llevan la zona de Los Mochis (-07:00) para que todos vean el mismo conteo sin importar su zona. */
+export const CUENTA_REGRESIVA = [
+  { id: 'navidad', titulo: 'Aparta ya tu cena de Navidad', meta: 'para Navidad', hasta: '2026-12-25T00:00:00-07:00' },
+  { id: 'anio-nuevo', titulo: 'Aparta ya tu cena de fin de año', meta: 'para Año Nuevo', hasta: '2027-01-01T00:00:00-07:00' },
+]
+
+// Etapa vigente de la cuenta regresiva (la primera cuya fecha aún no llega) o null si ya terminaron todas.
+export function etapaCuentaRegresiva(ahora = Date.now()) {
+  if (!CENAS.activa) return null
+  return CUENTA_REGRESIVA.find(e => Date.parse(e.hasta) > ahora) || null
+}
+
 // ¿Se muestran la tarjeta del inicio y la de /links?
 export function cenasVisibles(ahora = Date.now()) {
   if (!CENAS.activa) return false
