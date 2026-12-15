@@ -9,6 +9,7 @@ import EncuestaPedido from '../Components/EncuestaPedido.jsx'
 import AvisoAirfryer from '../Components/AvisoAirfryer.jsx'
 import AvisoEvento from '../Components/AvisoEvento.jsx'
 import { CENAS, cenasVisibles } from '../data/cenas.js'
+import CuentaRegresivaCenas from '../Components/CuentaRegresivaCenas.jsx'
 import SkinMuertos from '../Components/SkinMuertos.jsx'
 import { skinActivo } from '../data/skin.js'
 import { tagsDe } from '../data/productTags'
@@ -1633,6 +1634,9 @@ export default function HomeV2Preview() {
                 </div>
               </div>
             )}
+
+            {/* Cuenta regresiva grande de las cenas (Navidad y luego Año Nuevo; se retira sola). Etapas en data/cenas.js. */}
+            <CuentaRegresivaCenas />
 
             {/* Franja de las cenas de fin de año: misma lógica que la diapositiva del carrusel y la tarjeta de /links
                 (interruptor y fecha en data/cenas.js). Lleva a la página /cenas. */}
