@@ -11,6 +11,7 @@ import AvisoEvento from '../Components/AvisoEvento.jsx'
 import { CENAS, cenasVisibles } from '../data/cenas.js'
 import CuentaRegresivaCenas from '../Components/CuentaRegresivaCenas.jsx'
 import SkinMuertos from '../Components/SkinMuertos.jsx'
+import SkinNavidad from '../Components/SkinNavidad.jsx'
 import { skinActivo } from '../data/skin.js'
 import { tagsDe } from '../data/productTags'
 import { MarimadoImg } from '../Components/SeccionMarinados.jsx'
@@ -1575,6 +1576,7 @@ export default function HomeV2Preview() {
     <AvisoEvento />
     <div className="v2-shell" style={colorTopbar ? { '--cab-color': colorTopbar } : undefined}>
       {skin === 'muertos' && <SkinMuertos />}
+      {skin === 'navidad' && <SkinNavidad />}
 
       <div className="v2-topbar" ref={topbarRef}>
         <div className="v2-tb-pill">

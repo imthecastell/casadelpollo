@@ -1,0 +1,45 @@
+/* Skin "Navidad". Solo se aplica cuando .v2-shell-root lleva la clase .skin-navidad (ver src/data/skin.js);
+   sin ella, nada de este archivo afecta a la tienda. Los copos que caen los dibuja Components/SkinNavidad.jsx.
+   Aquí vive la nieve acumulada en el borde de las tarjetas (solo CSS, sin imágenes externas). */
+
+/* ---- copos: encima del contenido, debajo de las barras (z-index 20) ---- */
+.skin-nieve-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+
+/* ---- nieve acumulada en el borde de arriba de las tarjetas ----
+   Dos capas de "montoncitos" con anchos distintos (53 px y 79 px) para que el borde no se vea repetido.
+   --nv escala el tamaño (1 = tarjetas grandes; menos = cajitas chicas). */
+.skin-navidad :is(
+  .v2-tarjeta-simple, .v2-tarjeta-grande-strip, .v2-tile-mini2, .v2-bowl-mini,
+  .v2-promo-tarjeta, .v2-franja-cenas, .v2-cuenta-cenas, .v2-cuenta-cenas-caja,
+  .v2-suc-full, .v2-idea-card, .v2-lealtad-tarjeta, .v2-lealtad-progreso-card
+) { position: relative; }
+.skin-navidad .v2-promo-tarjeta { position: absolute; } /* esa tarjeta flota sobre la foto del carrusel */
+
+.skin-navidad :is(
+  .v2-tarjeta-simple, .v2-tarjeta-grande-strip, .v2-tile-mini2, .v2-bowl-mini,
+  .v2-promo-tarjeta, .v2-franja-cenas, .v2-cuenta-cenas, .v2-cuenta-cenas-caja,
+  .v2-suc-full, .v2-idea-card, .v2-lealtad-tarjeta, .v2-lealtad-progreso-card
+)::before {
+  --nv: 1;
+  content: ''; position: absolute; left: -1px; right: -1px; top: -2px; height: calc(15px * var(--nv));
+  z-index: 4; pointer-events: none; transform-origin: top center;
+  background-repeat: repeat-x, repeat-x;
+  background-position: 0 0, calc(21px * var(--nv)) 0;
+  background-size: calc(79px * var(--nv)) calc(10px * var(--nv)), calc(53px * var(--nv)) calc(15px * var(--nv));
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='79' height='10' viewBox='0 0 79 10'%3E%3Cpath d='M0 0H79V4C74 4 73 9 67 9C62 9 62 5 55 6C48 7 49 10 42 10C36 10 36 5 29 6C22 6 22 9 15 9C9 9 7 4 0 4Z' fill='white'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='53' height='15' viewBox='0 0 53 15'%3E%3Cpath d='M0 0H53V5C50 5 49 11 45 11C41 11 41 7 37 8C32 9 33 14 27 14C22 14 23 8 18 8C13 8 13 12 8 12C4 12 4 6 0 5Z' fill='white'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 1.5px 1px rgba(70, 100, 140, 0.35));
+}
+.skin-navidad .v2-cuenta-cenas-caja::before { --nv: .5; }
+.skin-navidad .v2-bowl-mini::before { --nv: .6; }
+
+/* La nieve "se va juntando": al abrir la tienda empieza como una capa fina y crece despacio hasta quedar completa. */
+@media (prefers-reduced-motion: no-preference) {
+  .skin-navidad :is(
+    .v2-tarjeta-simple, .v2-tarjeta-grande-strip, .v2-tile-mini2, .v2-bowl-mini,
+    .v2-promo-tarjeta, .v2-franja-cenas, .v2-cuenta-cenas, .v2-cuenta-cenas-caja,
+    .v2-suc-full, .v2-idea-card, .v2-lealtad-tarjeta, .v2-lealtad-progreso-card
+  )::before { animation: skin-nieve-acumula 45s ease-out both; }
+}
+@keyframes skin-nieve-acumula { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
