@@ -8,8 +8,8 @@
 import { sonar } from './pollitosAudio.js'
 
 const W = 400
-const BASE_SUELO = 36          // distancia del borde de abajo de la pantalla al adoquín, donde caen las piezas que no se atrapan
 const ALTURA_CANASTA = 0.26    // la canasta va a esta fracción de la altura contando desde abajo: dentro del tercio de abajo, al alcance del pulgar y sin taparla con el dedo
+const GROSOR_TABLA = 26        // grosor de la tabla de la mesa donde apoya la canasta
 const CANASTA_W = 108          // ancho del cuerpo de la canasta (sin contar el dibujo del asa)
 const CANASTA_DIBUJO = 122     // ancho con el que se dibuja el sprite de la canasta (300 px de lienzo)
 const CANASTA_BASE = 293       // fila (en el lienzo del sprite) donde apoya la canasta
@@ -100,7 +100,7 @@ export function crearJuego(canvas, imgs, op) {
   }
 
   const baseY = () => H * (1 - ALTURA_CANASTA)
-  const sueloY = () => H - BASE_SUELO - 12     // línea donde se pierden las piezas que no se atrapan (el adoquín, más abajo que la canasta)
+  const sueloY = () => baseY() - 12     // línea donde se pierden las piezas que no se atrapan: caen sobre la mesa
 
   // fondo: la ilustración del mercadito, "cover" y centrada (en un teléfono se ve la franja del centro), más el
   // cable de las luces y la guirnalda de arriba; las luces parpadean en cada cuadro
@@ -109,16 +109,21 @@ export function crearJuego(canvas, imgs, op) {
     c.width = canvas.width; c.height = canvas.height
     const g = c.getContext('2d')
     g.scale(esc, esc)
+    // la ilustración ocupa solo lo de arriba: abajo va la mesa del puesto, donde apoya la canasta
+    const mesa = baseY() - 8
     const bg = imgs.fondo
+    g.save(); g.beginPath(); g.rect(0, 0, W, mesa); g.clip()
     if (bg) {
-      const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight)
+      const k = Math.max(W / bg.naturalWidth, mesa / bg.naturalHeight)
       const dw = bg.naturalWidth * k, dh = bg.naturalHeight * k
-      g.drawImage(bg, (W - dw) / 2, H - dh, dw, dh)
+      g.drawImage(bg, (W - dw) / 2, mesa - dh, dw, dh)
     } else {
-      const cielo = g.createLinearGradient(0, 0, 0, H)
+      const cielo = g.createLinearGradient(0, 0, 0, mesa)
       cielo.addColorStop(0, '#231a52'); cielo.addColorStop(1, '#b85d6b')
-      g.fillStyle = cielo; g.fillRect(0, 0, W, H)
+      g.fillStyle = cielo; g.fillRect(0, 0, W, mesa)
     }
+    g.restore()
+    pintarMesa(g, mesa)
 
     // guirnaldas de luces (el cable; los focos parpadean en cada cuadro)
     g.strokeStyle = 'rgba(42,27,24,.85)'; g.lineWidth = 1.6
@@ -138,11 +143,45 @@ export function crearJuego(canvas, imgs, op) {
       g.beginPath(); g.arc(px, 9 + Math.sin(px * 0.18) * 3, Math.round(px / 27) % 3 === 0 ? 4.4 : 3, 0, 6.283); g.fill()
     }
 
-    // un poco de sombra abajo, para que se lean las piezas sobre el adoquín
-    const base = g.createLinearGradient(0, H - 140, 0, H)
-    base.addColorStop(0, 'rgba(20,8,30,0)'); base.addColorStop(1, 'rgba(20,8,30,.35)')
-    g.fillStyle = base; g.fillRect(0, H - 140, W, 140)
     return c
+  }
+
+  // mesa del puesto: tabla de madera arriba (donde apoya la canasta), mantel de cuadros que cuelga con festón
+  // y el frente de madera oscura hasta el borde de la pantalla
+  function pintarMesa(g, y0) {
+    const yTabla = y0 + GROSOR_TABLA, yMantel = yTabla + 56
+    // sombra que cae sobre el fondo, por encima de la mesa
+    const som = g.createLinearGradient(0, y0 - 26, 0, y0)
+    som.addColorStop(0, 'rgba(20,8,30,0)'); som.addColorStop(1, 'rgba(20,8,30,.45)')
+    g.fillStyle = som; g.fillRect(0, y0 - 26, W, 26)
+    // frente de madera
+    const frente = g.createLinearGradient(0, yMantel, 0, H)
+    frente.addColorStop(0, '#6a3a1f'); frente.addColorStop(1, '#3a1d0f')
+    g.fillStyle = frente; g.fillRect(0, yTabla, W, H - yTabla)
+    g.strokeStyle = 'rgba(25,10,4,.5)'; g.lineWidth = 1.5
+    for (let x = 0; x <= W; x += 52) { g.beginPath(); g.moveTo(x, yMantel); g.lineTo(x, H); g.stroke() }
+    // mantel de cuadros rojos y crema
+    const celda = 14
+    g.save(); g.beginPath(); g.moveTo(0, yTabla)
+    g.lineTo(W, yTabla); g.lineTo(W, yMantel)
+    for (let x = W; x > 0; x -= 26) g.quadraticCurveTo(x - 13, yMantel + 16, x - 26, yMantel)
+    g.closePath(); g.clip()
+    g.fillStyle = '#F4E3C4'; g.fillRect(0, yTabla, W, 80)
+    g.fillStyle = 'rgba(205,60,50,.55)'
+    for (let x = 0; x < W; x += celda * 2) g.fillRect(x, yTabla, celda, 80)
+    for (let y = yTabla; y < yTabla + 80; y += celda * 2) g.fillRect(0, y, W, celda)
+    const pliegue = g.createLinearGradient(0, yTabla, 0, yMantel + 14)
+    pliegue.addColorStop(0, 'rgba(60,20,10,.35)'); pliegue.addColorStop(.3, 'rgba(60,20,10,0)'); pliegue.addColorStop(1, 'rgba(60,20,10,.22)')
+    g.fillStyle = pliegue; g.fillRect(0, yTabla, W, 80)
+    g.restore()
+    // tabla de arriba, con vetas y un brillo en el canto
+    const tabla = g.createLinearGradient(0, y0, 0, yTabla)
+    tabla.addColorStop(0, '#c98a4a'); tabla.addColorStop(.55, '#a8693a'); tabla.addColorStop(1, '#7a4423')
+    g.fillStyle = tabla; g.fillRect(0, y0, W, GROSOR_TABLA)
+    g.strokeStyle = 'rgba(60,28,10,.28)'; g.lineWidth = 1
+    for (let i = 0; i < 6; i++) { const y = y0 + 4 + i * 4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 40) g.lineTo(x, y + Math.sin(x * 0.05 + i) * 1.2); g.stroke() }
+    g.fillStyle = 'rgba(255,225,170,.5)'; g.fillRect(0, y0, W, 2)
+    g.fillStyle = 'rgba(30,12,4,.45)'; g.fillRect(0, yTabla - 1, W, 2)
   }
 
   function calcularLuces() {
