@@ -76,7 +76,7 @@
 .pp-corazon.c2 { left: 78%; }
 .pp-corazon.perdido { filter: grayscale(1) brightness(.55); opacity: .35; transform: translate(-50%, -50%) scale(.78); }
 .pp-pista {
-  position: absolute; left: 50%; top: 62vh; transform: translateX(-50%); width: max-content; max-width: 84%; text-align: center; padding: 9px 18px; border-radius: 99px;
+  position: absolute; left: 50%; top: 44vh; transform: translateX(-50%); width: max-content; max-width: 84%; text-align: center; padding: 9px 18px; border-radius: 99px;
   background: rgba(60, 28, 18, .85); border: 2px solid #F4B63E; font-weight: 700; font-size: 15px; animation: pp-pista 4.5s ease-out forwards;
 }
 @keyframes pp-pista { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
