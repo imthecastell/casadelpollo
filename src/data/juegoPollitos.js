@@ -1,41 +1,39 @@
 /* Motor del minijuego "Atrapa los pollitos": una canasta (que se arrastra de lado a lado) atrapa los pollitos y las
-   piezas del pedido que caen; los adornos (esfera, piña, listón) no van en el pedido y quitan un corazón. Las
+   piezas del pedido que caen; los adornos (esfera y piña) no van en el pedido y quitan un corazón. Las
    rachas multiplican los puntos. Cuando no hay partida corre una demostración sola detrás de la portada.
 
    El mundo se dibuja en un lienzo de ancho fijo (W unidades) y alto variable según la pantalla, así el tiempo de
-   reacción es el mismo en cualquier teléfono. Los dibujos viven en public/pollitos/; el fondo (mercadito de noche
-   con luces) se pinta con código, una sola vez por tamaño de pantalla. */
+   reacción es el mismo en cualquier teléfono. Los dibujos (y la ilustración del mercadito de noche que sirve de
+   fondo) viven en public/pollitos/; el fondo se compone una sola vez por tamaño de pantalla. */
 import { sonar } from './pollitosAudio.js'
 
 const W = 400
-const MOSTRADOR = 92           // alto de la franja del mostrador (suelo)
-const CANASTA_W = 108
-const CANASTA_ALTO = 88         // de la base al borde de la canasta vacía
+const BASE_CANASTA = 36        // distancia del borde de abajo de la pantalla a la base de la canasta (apoyada en el adoquín)
+const CANASTA_W = 108          // ancho del cuerpo de la canasta (sin contar el dibujo del asa)
+const CANASTA_DIBUJO = 122     // ancho con el que se dibuja el sprite de la canasta (300 px de lienzo)
+const CANASTA_BASE = 293       // fila (en el lienzo del sprite) donde apoya la canasta
+const CANASTA_BOCA = 52        // altura sobre la base a la que se atrapa: el hueco entre el borde de atrás y el de adelante
 const PEDIDO = 18               // piezas y pollitos que llenan un pedido (da un bono y la canasta se vacía)
 const BONO_PEDIDO = 100
 const VEL_CANASTA = 1500       // unidades por segundo
 const VIDAS = 3
 
 const BUENOS = [
-  { id: 'pollito-1', w: 54, tipo: 'pollito', peso: 10 },
-  { id: 'pollito-2', w: 58, tipo: 'pollito', peso: 10 },
-  { id: 'pollito-3', w: 50, tipo: 'pollito', peso: 10 },
-  { id: 'muslo', w: 54, tipo: 'pieza', peso: 7 },
-  { id: 'ala', w: 52, tipo: 'pieza', peso: 7 },
-  { id: 'pechuga', w: 54, tipo: 'pieza', peso: 7 },
-  { id: 'moneda', w: 40, tipo: 'moneda', valor: 25, peso: 4 },
-  { id: 'moneda-estrella', w: 42, tipo: 'estrella', valor: 50, peso: 3 },
+  { id: 'pollito-verde', w: 52, tipo: 'pollito', peso: 14 },
+  { id: 'pollito-salto', w: 52, tipo: 'pollito', peso: 14 },
+  { id: 'pierna', w: 50, tipo: 'pieza', peso: 8 },
+  { id: 'alita', w: 54, tipo: 'pieza', peso: 8 },
+  { id: 'pieza', w: 54, tipo: 'pieza', peso: 8 },
+  { id: 'moneda-pluma', w: 40, tipo: 'moneda', valor: 25, peso: 4 },
+  { id: 'corazon-bonus', w: 42, tipo: 'estrella', valor: 50, peso: 3 },    // corazón dorado: bono de puntos
 ]
-const CORAZON = { id: 'corazon', w: 40, tipo: 'vida', peso: 5 }
+const CORAZON = { id: 'corazon-vida', w: 40, tipo: 'vida', peso: 5 }          // corazón rojo: devuelve una vida
 const MALOS = [
-  { id: 'esfera', w: 46, tipo: 'malo' },
+  { id: 'esfera', w: 44, tipo: 'malo' },
   { id: 'pina', w: 46, tipo: 'malo' },
-  { id: 'liston', w: 56, tipo: 'malo' },
-  { id: 'rama', w: 52, tipo: 'malo' },
-  { id: 'regalo', w: 50, tipo: 'malo' },
 ]
 const CANASTAS = ['canasta-vacia', 'canasta-media', 'canasta-llena']
-const IMAGENES = [...CANASTAS, ...BUENOS.map(b => b.id), CORAZON.id, ...MALOS.map(m => m.id)]
+const IMAGENES = ['fondo', ...CANASTAS, ...BUENOS.map(b => b.id), CORAZON.id, ...MALOS.map(m => m.id)]
 
 const COLORES_CHISPA = ['#FFE066', '#FFF3C4', '#F4B63E', '#FF9F43']
 const COLORES_LUZ = ['#FFD36A', '#FF6A5A', '#7FE08A', '#FFD36A', '#FFF1C2']
@@ -85,7 +83,7 @@ export function crearJuego(canvas, imgs, op) {
   const activo = () => estado === 'jugando' && op.sonidoActivo()
   const sonido = (nombre, extra) => sonar(activo, nombre, extra)
   const mult = () => Math.min(4, 1 + Math.floor(racha / 5))
-  const avisarPuntos = () => { if (estado === 'jugando') op.onPuntos?.({ puntos, racha, mult: mult() }) }
+  const avisarPuntos = () => { if (estado === 'jugando') op.onPuntos?.({ puntos, racha, mult: mult(), pedido: llenado / PEDIDO }) }
 
   /* ---------- medidas y fondo ---------- */
   function medir() {
@@ -100,102 +98,29 @@ export function crearJuego(canvas, imgs, op) {
     luces = calcularLuces()
   }
 
-  const sueloY = () => H - MOSTRADOR
+  const baseY = () => H - BASE_CANASTA
+  const sueloY = () => baseY() - 12     // línea donde se pierden las piezas que no se atrapan
 
-  function puesto(g, x0, ancho, suelo, semilla) {
-    const top = suelo - 150
-    g.fillStyle = '#2b1628'; g.fillRect(x0 + 6, top + 28, ancho - 12, 116)
-    const brillo = g.createRadialGradient(x0 + ancho / 2, top + 88, 4, x0 + ancho / 2, top + 88, ancho * 0.64)
-    brillo.addColorStop(0, 'rgba(255,214,130,.95)'); brillo.addColorStop(1, 'rgba(255,170,80,0)')
-    g.fillStyle = brillo; g.fillRect(x0 + 6, top + 28, ancho - 12, 116)
-    // clientes de espaldas
-    g.fillStyle = '#2a1530'
-    for (let k = 0; k < 2; k++) {
-      const px = x0 + 34 + k * 56 + alea(semilla + k) * 12
-      g.beginPath(); g.arc(px, suelo - 74, 7, 0, 6.283); g.fill()
-      g.beginPath(); g.roundRect(px - 10, suelo - 66, 20, 34, 8); g.fill()
-    }
-    g.fillStyle = '#5b3520'; g.fillRect(x0 + 4, top + 20, 5, 130); g.fillRect(x0 + ancho - 9, top + 20, 5, 130)
-    // toldo a rayas con festón
-    const n = 8, sw = ancho / n, tope = ancho - 24
-    for (let k = 0; k < n; k++) {
-      g.fillStyle = k % 2 ? '#f8e8d1' : '#c44a3a'
-      g.beginPath()
-      g.moveTo(x0 + 12 + (tope / n) * k, top)
-      g.lineTo(x0 + 12 + (tope / n) * (k + 1), top)
-      g.lineTo(x0 + sw * (k + 1), top + 30)
-      g.lineTo(x0 + sw * k, top + 30)
-      g.closePath(); g.fill()
-      g.beginPath(); g.arc(x0 + sw * k + sw / 2, top + 30, sw / 2, 0, Math.PI); g.fill()
-    }
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x0 + 12, top, ancho - 24, 4)
-    // mesita del puesto
-    g.fillStyle = '#7a4b2e'; g.fillRect(x0 + 2, suelo - 34, ancho - 4, 34)
-    g.fillStyle = '#a56a3d'; g.fillRect(x0 + 2, suelo - 34, ancho - 4, 4)
-  }
-
-  function siluetas(g, base, color, altoMax, semilla, ventanas) {
-    let px = -10
-    let i = semilla
-    while (px < W + 10) {
-      const w = 24 + alea(i++) * 34
-      const h = 30 + alea(i++) * altoMax
-      g.fillStyle = color
-      g.fillRect(px, base - h, w, h + 50)
-      if (alea(i++) > 0.4) {
-        g.beginPath(); g.moveTo(px - 3, base - h); g.lineTo(px + w / 2, base - h - 14 - alea(i++) * 14); g.lineTo(px + w + 3, base - h); g.closePath(); g.fill()
-      }
-      if (ventanas) {
-        g.fillStyle = 'rgba(255,210,122,.85)'
-        for (let fy = base - h + 10; fy < base - 14; fy += 18) {
-          for (let fx = px + 6; fx < px + w - 8; fx += 14) if (alea(i++) > 0.45) g.fillRect(fx, fy, 5, 7)
-        }
-      }
-      px += w + 2 + alea(i++) * 6
-    }
-  }
-
+  // fondo: la ilustración del mercadito, "cover" y centrada (en un teléfono se ve la franja del centro), más el
+  // cable de las luces y la guirnalda de arriba; las luces parpadean en cada cuadro
   function pintarFondo() {
     const c = document.createElement('canvas')
     c.width = canvas.width; c.height = canvas.height
     const g = c.getContext('2d')
     g.scale(esc, esc)
-    const suelo = sueloY()
-
-    const cielo = g.createLinearGradient(0, 0, 0, suelo)
-    cielo.addColorStop(0, '#231a52'); cielo.addColorStop(0.42, '#4b3478'); cielo.addColorStop(0.74, '#b85d6b'); cielo.addColorStop(1, '#f2a45c')
-    g.fillStyle = cielo; g.fillRect(0, 0, W, H)
-    g.fillStyle = 'rgba(255,255,255,.8)'
-    for (let i = 0; i < 40; i++) {
-      const sy = alea(i + 7) * suelo * 0.5
-      g.globalAlpha = 0.25 + alea(i + 19) * 0.55
-      g.beginPath(); g.arc(alea(i) * W, sy, 0.6 + alea(i + 31) * 1.1, 0, 6.283); g.fill()
-    }
-    g.globalAlpha = 1
-
-    // pueblo de fondo: dos capas de casitas y la torre de la iglesia
-    siluetas(g, suelo - 30, '#5a3f78', 90, 3, false)
-    siluetas(g, suelo - 20, '#3a2a63', 70, 41, true)
-    g.fillStyle = '#34265c'
-    g.fillRect(292, suelo - 190, 30, 190)
-    g.beginPath(); g.moveTo(288, suelo - 190); g.lineTo(307, suelo - 232); g.lineTo(326, suelo - 190); g.closePath(); g.fill()
-    g.fillRect(305, suelo - 250, 3, 20); g.fillRect(300, suelo - 244, 13, 3)
-    g.fillStyle = 'rgba(255,210,122,.9)'; g.fillRect(302, suelo - 172, 10, 16)
-
-    // mercadito: tres puestos con toldo a rayas y dos faroles
-    puesto(g, -6, 136, suelo, 11)
-    puesto(g, 132, 136, suelo, 27)
-    puesto(g, 270, 136, suelo, 53)
-    for (const lx of [10, W - 10]) {
-      g.fillStyle = '#2a1b18'; g.fillRect(lx - 2, suelo - 210, 4, 210)
-      const f = g.createRadialGradient(lx, suelo - 214, 2, lx, suelo - 214, 34)
-      f.addColorStop(0, 'rgba(255,224,150,1)'); f.addColorStop(1, 'rgba(255,190,100,0)')
-      g.fillStyle = f; g.beginPath(); g.arc(lx, suelo - 214, 34, 0, 6.283); g.fill()
-      g.fillStyle = '#FFE9A8'; g.fillRect(lx - 6, suelo - 222, 12, 16)
+    const bg = imgs.fondo
+    if (bg) {
+      const k = Math.max(W / bg.naturalWidth, H / bg.naturalHeight)
+      const dw = bg.naturalWidth * k, dh = bg.naturalHeight * k
+      g.drawImage(bg, (W - dw) / 2, H - dh, dw, dh)
+    } else {
+      const cielo = g.createLinearGradient(0, 0, 0, H)
+      cielo.addColorStop(0, '#231a52'); cielo.addColorStop(1, '#b85d6b')
+      g.fillStyle = cielo; g.fillRect(0, 0, W, H)
     }
 
     // guirnaldas de luces (el cable; los focos parpadean en cada cuadro)
-    g.strokeStyle = '#2a1b18'; g.lineWidth = 1.6
+    g.strokeStyle = 'rgba(42,27,24,.85)'; g.lineWidth = 1.6
     for (const [y0, y1, caida] of [[34, 40, 38], [92, 84, 30]]) {
       g.beginPath(); g.moveTo(-10, y0)
       g.quadraticCurveTo(W / 2, Math.max(y0, y1) + caida * 2, W + 10, y1)
@@ -212,22 +137,10 @@ export function crearJuego(canvas, imgs, op) {
       g.beginPath(); g.arc(px, 9 + Math.sin(px * 0.18) * 3, Math.round(px / 27) % 3 === 0 ? 4.4 : 3, 0, 6.283); g.fill()
     }
 
-    // mostrador de madera con mantel de cuadros
-    const madera = g.createLinearGradient(0, suelo, 0, H)
-    madera.addColorStop(0, '#8a5632'); madera.addColorStop(1, '#4e2e1a')
-    g.fillStyle = madera; g.fillRect(0, suelo, W, MOSTRADOR)
-    g.fillStyle = 'rgba(40,20,10,.45)'
-    for (let px = 40; px < W; px += 66) g.fillRect(px, suelo + 18, 2, MOSTRADOR)
-    g.fillStyle = '#f8e8d1'; g.fillRect(0, suelo, W, 18)
-    g.fillStyle = 'rgba(196,74,58,.55)'
-    for (let px = 0; px < W; px += 12) g.fillRect(px, suelo, 6, 18)
-    for (let py = 0; py < 18; py += 12) g.fillRect(0, suelo + py, W, 6)
-    g.fillStyle = 'rgba(60,25,10,.55)'; g.fillRect(0, suelo + 18, W, 3)
-    g.fillStyle = 'rgba(255,225,170,.25)'; g.fillRect(0, suelo + 21, W, 2)
-
-    const vi = g.createRadialGradient(W / 2, H * 0.5, H * 0.3, W / 2, H * 0.5, H * 0.75)
-    vi.addColorStop(0, 'rgba(20,8,30,0)'); vi.addColorStop(1, 'rgba(20,8,30,.42)')
-    g.fillStyle = vi; g.fillRect(0, 0, W, H)
+    // un poco de sombra abajo, para que se lean las piezas sobre el adoquín
+    const base = g.createLinearGradient(0, H - 140, 0, H)
+    base.addColorStop(0, 'rgba(20,8,30,0)'); base.addColorStop(1, 'rgba(20,8,30,.35)')
+    g.fillStyle = base; g.fillRect(0, H - 140, W, 140)
     return c
   }
 
@@ -294,7 +207,7 @@ export function crearJuego(canvas, imgs, op) {
 
   function atrapar(it) {
     it.dentro = 0
-    const bocaY = sueloY() + 12 - CANASTA_ALTO + 18
+    const bocaY = baseY() - CANASTA_BOCA
     if (it.malo) {
       if (estado === 'jugando') {
         vidas -= 1; racha = 0; sacudida = 0.5; destello = 0.55
@@ -357,7 +270,7 @@ export function crearJuego(canvas, imgs, op) {
     llenado = 0; puntos = 0; vidas = VIDAS; racha = 0; mejorRacha = 0; nPollitos = 0; nPiezas = 0
     t = 0; spawnT = 0.7; sacudida = 0; destello = 0
     estado = 'jugando'; pausado = false
-    op.onVidas?.(vidas); op.onPuntos?.({ puntos, racha, mult: 1 })
+    op.onVidas?.(vidas); op.onPuntos?.({ puntos, racha, mult: 1, pedido: 0 })
     sonar(op.sonidoActivo, 'inicio')
   }
 
@@ -387,7 +300,7 @@ export function crearJuego(canvas, imgs, op) {
     }
 
     const suelo = sueloY()
-    const bocaY = suelo + 12 - CANASTA_ALTO + 18
+    const bocaY = baseY() - CANASTA_BOCA
     for (const it of items) {
       if (it.dentro >= 0) {
         it.dentro += dt / 0.18
@@ -446,14 +359,13 @@ export function crearJuego(canvas, imgs, op) {
     }
 
     const cb = imgs[llenado >= (PEDIDO * 2) / 3 ? 'canasta-llena' : llenado >= PEDIDO / 3 ? 'canasta-media' : 'canasta-vacia']
-    const cw = CANASTA_W
-    const ch = cb ? (cw * cb.naturalHeight) / cb.naturalWidth : 114
     if (cb) {
+      const k = CANASTA_DIBUJO / 300
       ctx.save()
-      ctx.translate(x, sueloY() + 12)
+      ctx.translate(x, baseY())
       ctx.rotate(inclina)
       ctx.scale(1 + rebote * 0.1, 1 - rebote * 0.12)
-      ctx.drawImage(cb, -cw / 2, -ch, cw, ch)
+      ctx.drawImage(cb, -150 * k, -CANASTA_BASE * k, 300 * k, 300 * k)
       ctx.restore()
     }
 
