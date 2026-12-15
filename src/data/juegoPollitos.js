@@ -8,7 +8,8 @@
 import { sonar } from './pollitosAudio.js'
 
 const W = 400
-const BASE_CANASTA = 36        // distancia del borde de abajo de la pantalla a la base de la canasta (apoyada en el adoquín)
+const BASE_SUELO = 36          // distancia del borde de abajo de la pantalla al adoquín, donde caen las piezas que no se atrapan
+const ALTURA_CANASTA = 0.26    // la canasta va a esta fracción de la altura contando desde abajo: dentro del tercio de abajo, al alcance del pulgar y sin taparla con el dedo
 const CANASTA_W = 108          // ancho del cuerpo de la canasta (sin contar el dibujo del asa)
 const CANASTA_DIBUJO = 122     // ancho con el que se dibuja el sprite de la canasta (300 px de lienzo)
 const CANASTA_BASE = 293       // fila (en el lienzo del sprite) donde apoya la canasta
@@ -98,8 +99,8 @@ export function crearJuego(canvas, imgs, op) {
     luces = calcularLuces()
   }
 
-  const baseY = () => H - BASE_CANASTA
-  const sueloY = () => baseY() - 12     // línea donde se pierden las piezas que no se atrapan
+  const baseY = () => H * (1 - ALTURA_CANASTA)
+  const sueloY = () => H - BASE_SUELO - 12     // línea donde se pierden las piezas que no se atrapan (el adoquín, más abajo que la canasta)
 
   // fondo: la ilustración del mercadito, "cover" y centrada (en un teléfono se ve la franja del centro), más el
   // cable de las luces y la guirnalda de arriba; las luces parpadean en cada cuadro
@@ -246,7 +247,7 @@ export function crearJuego(canvas, imgs, op) {
       puntos += BONO_PEDIDO
       sonido('vida')
       chispas(x, bocaY - 20, COLORES_CHISPA, 26, 260)
-      texto(W / 2, sueloY() - 150, `¡Pedido completo! +${BONO_PEDIDO}`, '#FFE066', 26)
+      texto(W / 2, baseY() - 150, `¡Pedido completo! +${BONO_PEDIDO}`, '#FFE066', 26)
     }
     avisarPuntos()
   }
