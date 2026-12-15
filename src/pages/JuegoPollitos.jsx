@@ -17,8 +17,14 @@ const leerMejor = () => { try { return JSON.parse(leer('cdp_pollitos_mejor', 'nu
 const miles = (n) => n.toLocaleString('es-MX')
 const img = (n) => `${BASE}pollitos/${n}.webp`
 
-const SI = ['pollito-1', 'muslo', 'pechuga', 'moneda-estrella']
-const NO = ['esfera', 'pina', 'rama', 'regalo']
+const SI = ['pollito-verde', 'pierna', 'alita', 'moneda-pluma']
+const NO = ['esfera', 'pina']
+
+// la gallina protagonista reacciona al resultado: festeja si fue bueno y se asusta si fue corto
+function gallina(r) {
+  if (r.record || r.puntos >= 250) return 'gallina-atrapa'
+  return r.puntos < 100 ? 'gallina-sorpresa' : 'gallina-idle'
+}
 
 function titulo(r) {
   if (r.record) return '¡Nuevo récord!'
@@ -32,7 +38,7 @@ export default function JuegoPollitos() {
   const [imgs, setImgs] = useState(null)
   const [sonido, setSonido] = useState(() => leer('cdp_pollitos_sonido', '1') === '1')
   const [mejor, setMejor] = useState(leerMejor)
-  const [marcador, setMarcador] = useState({ puntos: 0, racha: 0, mult: 1 })
+  const [marcador, setMarcador] = useState({ puntos: 0, racha: 0, mult: 1, pedido: 0 })
   const [vidas, setVidas] = useState(3)
   const [pausa, setPausa] = useState(false)
   const [resultado, setResultado] = useState(null)
@@ -83,7 +89,7 @@ export default function JuegoPollitos() {
   const jugar = () => {
     desbloquear()
     setResultado(null); setPausa(false)
-    setMarcador({ puntos: 0, racha: 0, mult: 1 }); setVidas(3)
+    setMarcador({ puntos: 0, racha: 0, mult: 1, pedido: 0 }); setVidas(3)
     setPantalla('jugando')
     juegoRef.current?.iniciar()
   }
@@ -102,13 +108,8 @@ export default function JuegoPollitos() {
   )
 
   const botonSonido = (
-    <button type="button" className={`pp-redondo pp-sonido${sonido ? '' : ' mudo'}`} onClick={() => setSonido(s => !s)} aria-label={sonido ? 'Silenciar' : 'Activar sonido'} aria-pressed={!sonido}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4z" fill="currentColor" />
-        {sonido
-          ? <path d="M15.5 8.6a4.6 4.6 0 0 1 0 6.8M17.9 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          : <path d="M15.6 9.6l5 4.8m0-4.8l-5 4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
-      </svg>
+    <button type="button" className="pp-icono" onClick={() => setSonido(s => !s)} aria-label={sonido ? 'Silenciar' : 'Activar sonido'} aria-pressed={!sonido}>
+      <img src={img(sonido ? 'ui-sonido' : 'ui-silencio')} alt="" draggable="false" />
     </button>
   )
 
@@ -116,7 +117,7 @@ export default function JuegoPollitos() {
     <div className="pp-raiz">
       <div className="pp-lado pp-lado-izq" aria-hidden="true">
         <div className="pp-ig-tarjeta">
-          <img src={img('icono-pollo')} alt="" draggable="false" />
+          <img src={img('gallina-idle')} alt="" draggable="false" />
           <span className="pp-ig-usuario">@casadelpollolm</span>
         </div>
       </div>
@@ -127,17 +128,18 @@ export default function JuegoPollitos() {
         {pantalla === 'jugando' && (
           <div className="pp-hud">
             <div className="pp-hud-izq">
-              <button type="button" className="pp-pausa" onClick={() => pausar(true)} aria-label="Pausa"><img src={img('pausa')} alt="" draggable="false" /></button>
+              <button type="button" className="pp-icono" onClick={() => pausar(true)} aria-label="Pausa"><img src={img('ui-pausa')} alt="" draggable="false" /></button>
               {botonSonido}
             </div>
             <div className="pp-marcador" aria-live="off">
-              <div className="pp-puntos"><img src={img('moneda-estrella')} alt="" draggable="false" /><span key={marcador.puntos}>{miles(marcador.puntos)}</span></div>
+              <div className="pp-puntos"><span key={marcador.puntos}>{miles(marcador.puntos)}</span></div>
+              <div className="pp-pedido" role="img" aria-label={`Pedido: ${Math.round(marcador.pedido * 100)}% completo`}><i style={{ width: `${Math.round(marcador.pedido * 100)}%` }} /></div>
               {marcador.racha >= 3 && (
                 <div className={`pp-racha${marcador.mult > 1 ? ' fuerte' : ''}`}>{marcador.racha} seguidos{marcador.mult > 1 ? ` · ×${marcador.mult}` : ''}</div>
               )}
             </div>
             <div className="pp-vidas" aria-label={`${vidas} ${vidas === 1 ? 'corazón' : 'corazones'}`}>
-              {[0, 1, 2].map(i => <img key={i} className={`pp-corazon${i < vidas ? '' : ' perdido'}`} src={img('corazon')} alt="" draggable="false" />)}
+              {[0, 1, 2].map(i => <img key={i} className={`pp-corazon c${i}${i < vidas ? '' : ' perdido'}`} src={img('corazon-vida')} alt="" draggable="false" />)}
             </div>
             {!mejor && <div className="pp-pista">Arrastra el dedo para mover la canasta</div>}
           </div>
@@ -147,8 +149,9 @@ export default function JuegoPollitos() {
           <div className="pp-inicio">
             <div className="pp-sonido-arriba">{botonSonido}</div>
             <h1 className="pp-titulo">
-              <img className="pp-titulo-pollo pp-titulo-pollo-a" src={img('pollito-3')} alt="" draggable="false" />
-              <img className="pp-titulo-pollo pp-titulo-pollo-b" src={img('pollito-2')} alt="" draggable="false" />
+              <img className="pp-titulo-gallina" src={img('gallina-idle')} alt="" draggable="false" />
+              <img className="pp-titulo-pollo pp-titulo-pollo-a" src={img('pollito-verde')} alt="" draggable="false" />
+              <img className="pp-titulo-pollo pp-titulo-pollo-b" src={img('pollito-salto')} alt="" draggable="false" />
               <span className="pp-t0">Casa del Pollo</span>
               <span className="pp-t1">Atrapa los</span>
               <span className="pp-t2">pollitos</span>
@@ -162,10 +165,10 @@ export default function JuegoPollitos() {
             </div>
 
             <button type="button" className="pp-jugar" disabled={!imgs} onClick={jugar}>
-              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
               Jugar
             </button>
-            {mejor && <div className="pp-mejor"><img src={img('moneda-estrella')} alt="" draggable="false" />Tu mejor: <b>{miles(mejor.puntos)}</b></div>}
+            {mejor && <div className="pp-mejor"><img src={img('moneda-pluma')} alt="" draggable="false" />Tu mejor: <b>{miles(mejor.puntos)}</b></div>}
             <div className="pp-solo">Disponible solo en tiendas</div>
           </div>
         )}
@@ -183,12 +186,12 @@ export default function JuegoPollitos() {
         {pantalla === 'fin' && resultado && (
           <div className="pp-velo">
             <div className="pp-tarjeta">
-              <img className="pp-tarjeta-pollo" src={img('icono-pollo')} alt="" draggable="false" />
+              <img className="pp-tarjeta-pollo" src={img(gallina(resultado))} alt="" draggable="false" />
               <div className="pp-tarjeta-titulo">{titulo(resultado)}</div>
               <div className="pp-tarjeta-puntos">{miles(resultado.puntos)}</div>
               <div className="pp-tarjeta-det">
-                <span><img src={img('pollito-1')} alt="" draggable="false" />{resultado.pollitos} {resultado.pollitos === 1 ? 'pollito' : 'pollitos'}</span>
-                <span><img src={img('muslo')} alt="" draggable="false" />{resultado.piezas} {resultado.piezas === 1 ? 'pieza' : 'piezas'}</span>
+                <span><img src={img('pollito-verde')} alt="" draggable="false" />{resultado.pollitos} {resultado.pollitos === 1 ? 'pollito' : 'pollitos'}</span>
+                <span><img src={img('pierna')} alt="" draggable="false" />{resultado.piezas} {resultado.piezas === 1 ? 'pieza' : 'piezas'}</span>
               </div>
               {!resultado.record && mejor && <div className="pp-tarjeta-mejor">Tu mejor: {miles(mejor.puntos)}</div>}
               <button type="button" className="pp-cta" onClick={jugar}>Jugar otra vez</button>
@@ -201,7 +204,7 @@ export default function JuegoPollitos() {
 
       <div className="pp-lado pp-lado-der" aria-hidden="true">
         <div className="pp-ig-tarjeta">
-          <img src={img('pollito-2')} alt="" draggable="false" />
+          <img src={img('pollito-salto')} alt="" draggable="false" />
           <span className="pp-ig-usuario">@casadelpollolm</span>
         </div>
       </div>
