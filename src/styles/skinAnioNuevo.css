@@ -1,0 +1,90 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+
+/* Skin "Año Nuevo": negro, plata y champaña, títulos en serif (como las imágenes de la campaña).
+   Solo se aplica bajo la clase .skin-anionuevo (ver src/data/skin.js). */
+
+.skin-anionuevo {
+  --an-negro: #0F0C0B;
+  --an-carbon: #1B1716;
+  --an-borde: #3A322C;
+  --an-crema: #F4EEDF;
+  --an-gris: #CFC6B8;
+  --an-champana: #E6CF9C;
+  --an-plata: linear-gradient(180deg, #FFFFFF 0%, #C9CCD3 55%, #F3F4F6 100%);
+  --an-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  /* luces desenfocadas en las esquinas */
+  --an-luces:
+    radial-gradient(circle at 7% 14%, rgba(255, 255, 255, .22) 0 5px, transparent 11px),
+    radial-gradient(circle at 16% 32%, rgba(230, 207, 156, .18) 0 9px, transparent 16px),
+    radial-gradient(circle at 92% 12%, rgba(230, 207, 156, .26) 0 7px, transparent 14px),
+    radial-gradient(circle at 84% 30%, rgba(255, 255, 255, .14) 0 4px, transparent 9px),
+    radial-gradient(circle at 95% 78%, rgba(255, 255, 255, .12) 0 10px, transparent 18px),
+    radial-gradient(ellipse 90% 70% at 50% 115%, rgba(96, 52, 28, .55) 0%, transparent 70%);
+}
+
+.skin-confeti-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+
+/* ---- Inicio: cuenta regresiva ---- */
+.skin-anionuevo .v2-cuenta-cenas { background: var(--an-luces), var(--an-negro); border: 1px solid var(--an-borde); }
+.skin-anionuevo .v2-cuenta-cenas-titulo { font-family: var(--an-serif); font-weight: 600; color: var(--an-crema); }
+.skin-anionuevo .v2-cuenta-cenas-caja { background: rgba(255, 255, 255, .05); border-color: rgba(230, 207, 156, .35); }
+.skin-anionuevo .v2-cuenta-cenas-num {
+  font-family: var(--an-serif); font-weight: 600; font-variant-numeric: lining-nums tabular-nums;
+  background: var(--an-plata); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.skin-anionuevo .v2-cuenta-cenas-etq { color: var(--an-champana); }
+.skin-anionuevo .v2-cuenta-cenas-meta { color: var(--an-gris); }
+
+/* ---- Inicio: franja de las cenas ---- */
+.skin-anionuevo .v2-franja-cenas { background: var(--an-luces), var(--an-negro); border: 1px solid var(--an-borde); }
+.skin-anionuevo .v2-franja-cenas-foto { background: var(--an-negro); }
+.skin-anionuevo .v2-franja-cenas-etiqueta { color: var(--an-champana); }
+.skin-anionuevo .v2-franja-cenas h3 { font-family: var(--an-serif); font-weight: 600; color: var(--an-crema); }
+.skin-anionuevo .v2-franja-cenas p { color: var(--an-gris); }
+.skin-anionuevo .v2-franja-cenas-cta { background: var(--an-plata); color: var(--an-negro); }
+
+/* ---- Inicio: diapositiva del carrusel (solo teléfono; en pantalla ancha el texto queda sobre crema) ---- */
+@media (max-width: 719px) {
+  .skin-anionuevo .v2-promo-slide-cenas { background: var(--an-negro); }
+  .skin-anionuevo .v2-promo-slide-cenas .v2-promo-tarjeta { background: var(--an-carbon); border: 1px solid var(--an-borde); }
+  .skin-anionuevo .v2-promo-slide-cenas h3 { font-family: var(--an-serif); font-weight: 600; color: var(--an-crema); }
+  .skin-anionuevo .v2-promo-slide-cenas p { color: var(--an-gris); }
+  .skin-anionuevo .v2-promo-slide-cenas .v2-promo-cta { background: var(--an-plata); color: var(--an-negro); }
+}
+
+/* ---- Página /cenas ---- */
+.cn-root.skin-anionuevo { background: var(--an-negro); color: var(--an-crema); }
+.skin-anionuevo .cn-escena { background: var(--an-negro); padding-top: 54px; } /* deja libre el botón «Ir a la tienda» */
+.skin-anionuevo .cn-escena-img { max-width: 640px; }
+.skin-anionuevo .cn-sobre,
+.skin-anionuevo .cn-grupo h3,
+.skin-anionuevo .cn-rinde,
+.skin-anionuevo .cn-rinde svg,
+.skin-anionuevo .cn-platillo .cn-medida,
+.skin-anionuevo .cn-incluye li svg { color: var(--an-champana); }
+.skin-anionuevo .cn-intro h1,
+.skin-anionuevo .cn-titulo,
+.skin-anionuevo .cn-platillo h4,
+.skin-anionuevo .cn-paquete h3 { color: var(--an-crema); }
+.skin-anionuevo .cn-intro p,
+.skin-anionuevo .cn-paquetes-sub,
+.skin-anionuevo .cn-platillo p:not(.cn-medida),
+.skin-anionuevo .cn-incluye li,
+.skin-anionuevo .cn-nota-precio { color: var(--an-gris); }
+.skin-anionuevo .cn-paquete,
+.skin-anionuevo .cn-platillo { background: var(--an-carbon); border-color: var(--an-borde); box-shadow: none; }
+.skin-anionuevo .cn-foto,
+.skin-anionuevo .cn-trio { background: var(--an-negro); }
+.skin-anionuevo .cn-trio figure { background: var(--an-carbon); }
+.skin-anionuevo .cn-trio figcaption { color: var(--an-crema); }
+.skin-anionuevo .cn-ico { background: #2A2320; color: var(--an-champana); }
+.skin-anionuevo .cn-eliges { color: var(--an-champana); background: #241E18; border-color: #4A3D28; }
+.skin-anionuevo .cn-boton { background: var(--an-plata); color: var(--an-negro); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.skin-anionuevo .cn-ver-precio { border-color: var(--an-champana); color: var(--an-champana); }
+.skin-anionuevo .cn-ver-precio:hover { background: #2A2320; }
+.skin-anionuevo .cn-ver-precio-on,
+.skin-anionuevo .cn-ver-precio-on:hover { background: var(--an-crema); color: #5B1620; }
+.skin-anionuevo .cn-reservar { background: var(--an-luces), var(--an-carbon); border: 1px solid var(--an-borde); }
+.skin-anionuevo .cn-cartel,
+.skin-anionuevo .cn-pie a { color: var(--an-champana); }
+.skin-anionuevo .cn-pie { color: #9C9085; }

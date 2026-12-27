@@ -6,7 +6,8 @@
      ?skin=off la apaga en esa pestaña, aunque esté en su ventana de fechas. */
 const SKINS = [
   { id: 'muertos', desde: '2026-10-29', hasta: '2026-11-03', auto: true },
-  { id: 'navidad', desde: '2026-12-15', hasta: '2027-01-01', auto: true },
+  { id: 'navidad', desde: '2026-12-15', hasta: '2026-12-26', auto: true },
+  { id: 'anionuevo', desde: '2026-12-27', hasta: '2027-01-01', auto: true },
 ]
 
 const LLAVE = 'cdp_skin'

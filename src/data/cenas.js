@@ -28,19 +28,19 @@ const LITROS = '½ litro y 1 litro'
 export const CENAS = {
   activa: true,
   // Después de esta fecha la tarjeta del inicio y la de /links dejan de mostrarse
-  // (la página /cenas sigue existiendo). Es el final del 21 de diciembre, último día para reservar.
+  // (la página /cenas sigue existiendo). Sin fecha límite de reserva: se ve hasta el final del 31 de diciembre.
   // Para retirarlas antes, pon `activa: false`.
-  visibleHasta: '2026-12-22T00:00:00-07:00', // hora de Los Mochis
+  visibleHasta: '2027-01-01T00:00:00-07:00', // hora de Los Mochis
 
-  titulo: 'Cenas de fin de año',
+  titulo: 'Cenas de Año Nuevo',
   texto: [
-    'Un año más estaremos cenando como en casa, con nuestro servicio de cenas de fin de año.',
-    'Reserva tu cena para eventos, posadas, Navidad y Año Nuevo, lista para cocinar o lista para servir, y disfruta de la mesa sin pasar el día en la cocina.',
+    'Una cena especial para celebrar el Año Nuevo en casa.',
+    'Reserva tu cena, lista para cocinar o lista para servir, y disfruta cada momento sin pasar el día en la cocina.',
   ],
-  mensajeWhatsapp: 'Hola, buen día. Quiero reservar mi cena de fin de año.',
+  mensajeWhatsapp: 'Hola, buen día. Quiero reservar mi cena de Año Nuevo.',
 
   // Condiciones: texto libre, p. ej. fechaLimite: 'Hasta el 20 de diciembre'. Vacío = no se muestra.
-  fechaLimite: 'Hasta el 21 de diciembre',
+  fechaLimite: '',
   entrega: '',
   anticipo: '',
   minimo: '',
@@ -175,7 +175,7 @@ export function usePreciosCatalogo() {
    Las fechas llevan la zona de Los Mochis (-07:00) para que todos vean el mismo conteo sin importar su zona. */
 export const CUENTA_REGRESIVA = [
   { id: 'navidad', titulo: 'Aparta ya tu cena de Navidad', meta: 'para Navidad', hasta: '2026-12-25T00:00:00-07:00' },
-  { id: 'anio-nuevo', titulo: 'Aparta ya tu cena de fin de año', meta: 'para Año Nuevo', hasta: '2027-01-01T00:00:00-07:00' },
+  { id: 'anio-nuevo', titulo: 'Aparta ya tu cena de Año Nuevo', meta: 'para Año Nuevo', hasta: '2027-01-01T00:00:00-07:00' },
 ]
 
 // Etapa vigente de la cuenta regresiva (la primera cuya fecha aún no llega) o null si ya terminaron todas.

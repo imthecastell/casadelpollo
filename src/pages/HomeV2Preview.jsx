@@ -12,6 +12,7 @@ import { CENAS, cenasVisibles } from '../data/cenas.js'
 import CuentaRegresivaCenas from '../Components/CuentaRegresivaCenas.jsx'
 import SkinMuertos from '../Components/SkinMuertos.jsx'
 import SkinNavidad from '../Components/SkinNavidad.jsx'
+import SkinAnioNuevo from '../Components/SkinAnioNuevo.jsx'
 import { skinActivo } from '../data/skin.js'
 import { tagsDe } from '../data/productTags'
 import { MarimadoImg } from '../Components/SeccionMarinados.jsx'
@@ -883,8 +884,8 @@ export default function HomeV2Preview() {
   const slotsHero = [
     // Campaña de fin de año: lleva a la página /cenas (se retira sola en la fecha de data/cenas.js).
     cenasVisibles() && { id: 'cenas', fija: {
-      badge: 'CENAS DE FIN DE AÑO', titulo: 'Reserva tu cena', desc: 'Para posadas, Navidad y Año Nuevo. Listo para cocinar o para servir.',
-      cta: 'Ver cenas', imagen: `${import.meta.env.BASE_URL}cenas/plato-horizontal.webp`,
+      badge: 'CENAS DE AÑO NUEVO', titulo: 'Reserva tu cena', desc: 'Celebra en casa. Lista para cocinar o para servir.',
+      cta: 'Ver cenas', imagen: `${import.meta.env.BASE_URL}cenas/anio-nuevo-carrusel.webp`,
       clase: 'v2-promo-slide-cenas',
       accion: () => window.location.assign(`${import.meta.env.BASE_URL}cenas`),
     } },
@@ -1577,6 +1578,7 @@ export default function HomeV2Preview() {
     <div className="v2-shell" style={colorTopbar ? { '--cab-color': colorTopbar } : undefined}>
       {skin === 'muertos' && <SkinMuertos />}
       {skin === 'navidad' && <SkinNavidad />}
+      {skin === 'anionuevo' && <SkinAnioNuevo />}
 
       <div className="v2-topbar" ref={topbarRef}>
         <div className="v2-tb-pill">
@@ -1645,10 +1647,10 @@ export default function HomeV2Preview() {
             {cenasVisibles() && (
               <a className="v2-franja-cenas" href={`${import.meta.env.BASE_URL}cenas`}>
                 <div className="v2-franja-cenas-foto">
-                  <img src={`${import.meta.env.BASE_URL}cenas/plato-horizontal.webp`} alt="Mesa de cena con pechugas rellenas, pasta, verduras, puré y pan danés" {...PEREZOSA} />
+                  <img src={`${import.meta.env.BASE_URL}cenas/anio-nuevo-plato.webp`} alt="Cena de Año Nuevo: pechuga rellena en crema de champiñones, pasta poblana, verduras y puré" {...PEREZOSA} />
                 </div>
                 <div className="v2-franja-cenas-texto">
-                  <span className="v2-franja-cenas-etiqueta">Navidad y Año Nuevo</span>
+                  <span className="v2-franja-cenas-etiqueta">Año Nuevo, mesa especial</span>
                   <h3>{CENAS.titulo}</h3>
                   {CENAS.fechaLimite && <p>{`Reserva ${CENAS.fechaLimite.charAt(0).toLowerCase()}${CENAS.fechaLimite.slice(1)}`}</p>}
                   <span className="v2-franja-cenas-cta">Ver cenas</span>
