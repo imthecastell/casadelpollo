@@ -22,7 +22,7 @@
     radial-gradient(ellipse 90% 70% at 50% 115%, rgba(96, 52, 28, .55) 0%, transparent 70%);
 }
 
-.skin-confeti-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+.skin-glitter-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
 
 /* ---- Inicio: cuenta regresiva ---- */
 .skin-anionuevo .v2-cuenta-cenas { background: var(--an-luces), var(--an-negro); border: 1px solid var(--an-borde); }
@@ -38,6 +38,7 @@
 /* ---- Inicio: franja de las cenas ---- */
 .skin-anionuevo .v2-franja-cenas { background: var(--an-luces), var(--an-negro); border: 1px solid var(--an-borde); }
 .skin-anionuevo .v2-franja-cenas-foto { background: var(--an-negro); }
+@media (max-width: 719px) { .skin-anionuevo .v2-franja-cenas-foto { aspect-ratio: 16 / 9; } }
 .skin-anionuevo .v2-franja-cenas-etiqueta { color: var(--an-champana); }
 .skin-anionuevo .v2-franja-cenas h3 { font-family: var(--an-serif); font-weight: 600; color: var(--an-crema); }
 .skin-anionuevo .v2-franja-cenas p { color: var(--an-gris); }

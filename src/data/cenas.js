@@ -55,7 +55,7 @@ export const CENAS = {
   paquetes: [
     {
       id: 'paquete-grande', nombre: 'Paquete grande', rinde: 'Alcanza para 10 a 12 personas, según cómo se sirva',
-      foto: 'plato-horizontal.webp', fotoAlt: 'Mesa de cena con pechugas rellenas, pasta, verduras, puré y pan danés',
+      foto: 'anio-nuevo-mesa.webp', fotoAlt: 'Mesa de Año Nuevo con pechugas rellenas, pasta poblana, verduras, puré y pan danés',
       incluye: [
         '10 pechugas rellenas (jamón y queso, o mozzarella con espinacas)',
         '1 litro de puré de papa',
@@ -70,7 +70,7 @@ export const CENAS = {
     },
     {
       id: 'paquete-chico', nombre: 'Paquete chico', rinde: 'Alcanza para 5 a 6 personas',
-      foto: 'linterna.webp', fotoPos: '50% 62%', fotoAlt: 'Plato de cena con pechuga rellena, pasta poblana, verduritas y puré',
+      foto: 'anio-nuevo-chico.webp', fotoAlt: 'Plato de Año Nuevo con pechuga rellena, pasta poblana, verduritas, puré y pan danés',
       incluye: [
         '5 pechugas rellenas (jamón y queso, o mozzarella con espinacas)',
         '½ litro de puré de papa',

@@ -885,7 +885,7 @@ export default function HomeV2Preview() {
     // Campaña de fin de año: lleva a la página /cenas (se retira sola en la fecha de data/cenas.js).
     cenasVisibles() && { id: 'cenas', fija: {
       badge: 'CENAS DE AÑO NUEVO', titulo: 'Reserva tu cena', desc: 'Celebra en casa. Lista para cocinar o para servir.',
-      cta: 'Ver cenas', imagen: `${import.meta.env.BASE_URL}cenas/anio-nuevo-carrusel.webp`,
+      cta: 'Ver cenas', imagen: `${import.meta.env.BASE_URL}cenas/anio-nuevo-brindis.webp`,
       clase: 'v2-promo-slide-cenas',
       accion: () => window.location.assign(`${import.meta.env.BASE_URL}cenas`),
     } },
@@ -1647,7 +1647,7 @@ export default function HomeV2Preview() {
             {cenasVisibles() && (
               <a className="v2-franja-cenas" href={`${import.meta.env.BASE_URL}cenas`}>
                 <div className="v2-franja-cenas-foto">
-                  <img src={`${import.meta.env.BASE_URL}cenas/anio-nuevo-plato.webp`} alt="Cena de Año Nuevo: pechuga rellena en crema de champiñones, pasta poblana, verduras y puré" {...PEREZOSA} />
+                  <img src={`${import.meta.env.BASE_URL}cenas/anio-nuevo-mesa.webp`} alt="Cena de Año Nuevo: pechuga rellena en crema de champiñones, pasta poblana, verduras, puré y pan danés" {...PEREZOSA} />
                 </div>
                 <div className="v2-franja-cenas-texto">
                   <span className="v2-franja-cenas-etiqueta">Año Nuevo, mesa especial</span>
