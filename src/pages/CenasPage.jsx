@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Icono from '../Components/Icono.jsx'
 import { CENAS, CONDICIONES, useSucursalesCenas, usePreciosCatalogo, enlaceWhatsapp, mensajeReserva } from '../data/cenas.js'
 import { registrarEvento, registrarVisitaUnaVez } from '../data/medicion.js'
+import { skinActivo } from '../data/skin.js'
+import '../styles/skinAnioNuevo.css'
 import '../styles/homeV2.css'
 import '../styles/links.css'
 import '../styles/cenas.css'
@@ -15,26 +17,26 @@ export default function CenasPage() {
   const { sucursales, cargando } = useSucursalesCenas()
   const preciosCatalogo = usePreciosCatalogo()
   const [paquete, setPaquete] = useState(null) // paquete elegido para el mensaje de WhatsApp
+  const [skin] = useState(skinActivo)
 
   const elegirPaquete = (p) => {
     setPaquete(p)
     document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  useEffect(() => { document.title = 'Cenas de fin de año · Casa del Pollo'; registrarVisitaUnaVez() }, [])
+  useEffect(() => { document.title = 'Cenas de Año Nuevo · Casa del Pollo'; registrarVisitaUnaVez() }, [])
 
   return (
-    <div className="v2-shell-root cn-root">
+    <div className={`v2-shell-root cn-root${skin === 'anionuevo' ? ' skin-anionuevo' : ''}`}>
       <header className="cn-escena">
+        {/* La portada ya trae sus letras, por eso no lleva el logo flotando encima. */}
         <img
           className="cn-escena-img"
-          src={`${BASE}cenas/plato-horizontal.webp`}
-          width="1300" height="975"
-          alt="Mesa de cena de fin de año: pechuga rellena con pasta poblana, verduras, puré de papa, copa de vino y pan danés"
+          src={`${BASE}cenas/anio-nuevo-portada.webp`}
+          width="1254" height="1254"
+          alt="Celebra en casa: tu cena de Año Nuevo, Casa del Pollo"
           fetchPriority="high"
         />
-        {/* Logo flotando sobre la imagen (el título «Cenas de fin de año» sigue en el texto de abajo). */}
-        <img className="cn-logo" src={`${BASE}cenas/logo-cenas.webp`} width="1000" height="405" alt="" aria-hidden="true" />
         <a className="cn-volver" href={BASE}>← Ir a la tienda</a>
       </header>
 

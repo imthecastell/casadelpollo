@@ -54,7 +54,7 @@ export default function LinksPage() {
         {cenasVisibles() && (
           <a className="lk-cenas" href={`${BASE}cenas`}>
             <Icono nombre="gift" tam="22px" />
-            <span><b>Cenas de fin de año</b><small>Reserva para posadas, Navidad y Año Nuevo</small></span>
+            <span><b>Cenas de Año Nuevo</b><small>Reserva tu cena y celebra en casa</small></span>
           </a>
         )}
         <a className="lk-pedir" href={BASE}>
