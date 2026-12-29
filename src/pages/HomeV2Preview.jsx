@@ -19,6 +19,7 @@ import { MarimadoImg } from '../Components/SeccionMarinados.jsx'
 import { GuiaCocinaPanel, guiaDisponible } from '../Components/GuiaCocina.jsx'
 import { fotoIngrediente } from '../data/fotosIngrediente.js'
 import { generarHorariosDisponibles, ventanaPreparacion, obtenerCocFinEfectivo, ventanaDePedidos } from '../data/slots.js'
+import AvisoCierre from '../Components/AvisoCierre.jsx'
 import { estadoHorario } from '../data/horario.js'
 import { armarMensajeWhatsapp } from '../data/pedidoWhatsapp.js'
 import { codificarQR } from '../data/lealtadQR.js'
@@ -1487,13 +1488,13 @@ export default function HomeV2Preview() {
     patchAsistente({ complementos: nuevosComplementos })
   }
 
-  // La ventana de pedidos sigue el horario de cada sucursal (ver ventanaDePedidos en slots.js): se cierra 30 min
-  // antes de la hora de cierre y el último turno de recogida es 20 min antes.
-  const ventanaAsistente = ventanaDePedidos(schedule)
+  // La ventana de pedidos sigue el horario de cada sucursal y si ahí se cocina (ver ventanaDePedidos en slots.js).
+  const conCocina = sucursalActiva?.servicio_cocinado !== false
+  const ventanaAsistente = ventanaDePedidos(schedule, conCocina)
   const ahoraPasadoElLimiteAsistente = ventanaAsistente.cerrada
   const horariosAsistente = ahoraPasadoElLimiteAsistente
     ? []
-    : generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado)
+    : generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado, conCocina)
   // "Lo antes posible" solo si la sucursal está abierta ahora y todavía hay horarios hoy. Si está cerrada (hoy no
   // abre, ya cerró o aún no abre) no se ofrece; antes de abrir sí se puede programar una hora.
   const estadoSucursalAsistente = estadoHorario(schedule)
@@ -1527,9 +1528,9 @@ export default function HomeV2Preview() {
     // hora de ahora, no con la de la última pantalla dibujada, y si la elegida ya no alcanza con el tiempo de
     // preparación se regresa a escoger otra en vez de mandar un pedido con una hora imposible.
     if (!asistente.asap && asistente.hora) {
-      const horasAhora = ventanaDePedidos(schedule).cerrada
+      const horasAhora = ventanaDePedidos(schedule, conCocina).cerrada
         ? []
-        : generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado)
+        : generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado, conCocina)
       if (!horasAhora.includes(asistente.hora)) {
         patchAsistente({
           paso: 6, hora: null, asap: false,
@@ -2776,11 +2777,14 @@ export default function HomeV2Preview() {
                   {ahoraPasadoElLimiteAsistente ? (
                     <p style={{ fontSize: 13, color: 'var(--rojo)', margin: 0 }}>
                       {ventanaAsistente.hasta
-                        ? `Ya no se están tomando pedidos por hoy — esta sucursal recibe pedidos hasta las ${formatearHora12(ventanaAsistente.hasta)}.`
+                        ? `Ya no se están tomando pedidos por hoy — esta sucursal recibe pedidos hasta las ${formatearHora12(ventanaAsistente.hasta)} y cierra a las ${formatearHora12(ventanaAsistente.cierre)}.`
                         : `${estadoSucursalAsistente?.texto || 'Esta sucursal no abre hoy'}.`}
                     </p>
                   ) : (
                     <>
+                      {conCocina && horariosAsistente.length > 0 && (tieneCocinadosAsistente || ventanaAsistente.porCerrar) && (
+                        <AvisoCierre hora={formatearHora12(ventanaAsistente.cierre)} />
+                      )}
                       {tieneCocinadosAsistente && cocInicio && cocFinMostradoAsistente && (
                         <div style={{ fontSize: 12, color: '#92400E', background: '#FFFBEB', border: '1px solid #F59E0B44', borderRadius: 8, padding: '7px 12px', marginBottom: 10 }}>
                           🍗 Tu pedido incluye productos cocinados · disponible entre <b>{formatearHora12(cocInicio)}</b> y <b>{formatearHora12(cocFinMostradoAsistente)}</b>

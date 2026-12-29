@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useApp } from '../data/AppContext.jsx'
 import LogoSlot from '../Components/LogoSlot.jsx'
 import { cdn, PEREZOSA } from '../data/cdn.js'
-import { generarHorariosDisponibles, ventanaPreparacion, obtenerCocFinEfectivo } from '../data/slots.js'
-import { estadoHorario } from '../data/horario.js'
+import { generarHorariosDisponibles, ventanaPreparacion, obtenerCocFinEfectivo, ventanaDePedidos } from '../data/slots.js'
+import { estadoHorario, hora12 } from '../data/horario.js'
+import AvisoCierre from '../Components/AvisoCierre.jsx'
 
 function soloDigitos(valor) {
   return valor.replace(/\D/g, '').slice(0, 10)
@@ -44,7 +45,9 @@ export default function Carrito() {
 
   // ¿El pedido incluye productos que se cocinan? (define la ventana de 20 vs 40 min)
   const tieneCocinados = ventanaPreparacion(carrito) === 40
-  const horariosDisponibles = generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado)
+  const conCocina = sucursalActiva?.servicio_cocinado !== false
+  const ventana = ventanaDePedidos(schedule, conCocina)
+  const horariosDisponibles = generarHorariosDisponibles(carrito, schedule, cocInicio, cocFin, cocFinSabado, conCocina)
   const cocFinMostrado = obtenerCocFinEfectivo(cocFin, cocFinSabado)
 
   const elegirHora = (hora) => { setHoraSeleccionada(hora); setAsapSeleccionado(false) }
@@ -194,6 +197,9 @@ export default function Carrito() {
 
             <div style={{ background: 'var(--card-bg)', borderRadius: 'var(--radio-lg)', padding: '18px', boxShadow: 'var(--sombra)', marginBottom: 16 }}>
               <label className="config-label">Hora de recogida</label>
+              {conCocina && horariosDisponibles.length > 0 && (tieneCocinados || ventana.porCerrar) && (
+                <AvisoCierre hora={hora12(ventana.cierre)} />
+              )}
               {tieneCocinados && cocInicio && cocFinMostrado && (
                 <div style={{ fontSize: 12, color: '#92400E', background: '#FFFBEB', border: '1px solid #F59E0B44', borderRadius: 8, padding: '7px 12px', marginBottom: 10 }}>
                   🍗 Tu pedido incluye productos cocinados · disponible entre <b>{cocInicio}</b> y <b>{cocFinMostrado}</b>
@@ -220,7 +226,9 @@ export default function Carrito() {
 
               {horariosDisponibles.length === 0 ? (
                 <p style={{ fontSize: 13, color: 'var(--rojo)' }}>
-                  {cerradaAhora ? 'La sucursal no está recibiendo pedidos por ahora.' : 'No hay horarios disponibles con el tiempo de preparacion requerido.'}
+                  {ventana.cerrada && ventana.hasta
+                    ? `Ya no se están tomando pedidos por hoy — esta sucursal recibe pedidos hasta las ${hora12(ventana.hasta)} y cierra a las ${hora12(ventana.cierre)}.`
+                    : cerradaAhora ? 'La sucursal no está recibiendo pedidos por ahora.' : 'No hay horarios disponibles con el tiempo de preparacion requerido.'}
                 </p>
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>

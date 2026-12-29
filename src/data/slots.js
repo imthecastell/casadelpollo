@@ -1,27 +1,38 @@
 const DIAS_ES = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']
 
-/* Ventana de pedidos en línea de cada sucursal, según su horario (el de Horarios en el admin): ya no se toman
-   pedidos 30 min antes de cerrar y el último turno de recogida es 20 min antes de cerrar (con cierre a las 4:00 pm:
-   pedidos hasta las 3:30 pm, último turno 3:40 pm). Si todavía no se conoce el horario de la sucursal se usa el
-   de las 4:00 pm. Mantener sincronizado con el servidor (casadelpollo-backend, controllers/ordersController.js). */
+/* Ventana de pedidos en línea de cada sucursal, según su horario (el de Horarios en el admin). Si todavía no se
+   conoce el horario de la sucursal se usa cierre a las 4:00 pm.
+   · Con servicio de cocinado: se toman pedidos hasta 20 min antes de cerrar y se recoge hasta la hora de cierre
+     (con cierre a las 4:00 pm: pedidos hasta las 3:40 pm, último turno 4:00 pm).
+   · Sin cocinado: pedidos hasta 30 min antes y último turno 20 min antes.
+   Mantener sincronizado con el servidor (casadelpollo-backend, controllers/ordersController.js). */
 export const MARGEN_PEDIDOS_MIN = 30
+export const MARGEN_PEDIDOS_COCINA_MIN = 20
 export const MARGEN_ULTIMO_TURNO_MIN = 20
+/* Lo mínimo para tener listo un pedido: un cocinado que entra cerca del cierre se entrega en la última hora. */
+const PREPARACION_MINIMA = 20
+/* Desde cuánto antes del cierre se avisa a qué hora cierran. */
+const AVISO_CIERRE_MIN = 60
 const CIERRE_POR_OMISION = '16:00'
 
 const aMinutos = (hhmm) => { const [h, m] = (hhmm || '0:0').split(':').map(Number); return h * 60 + (m || 0) }
 const aHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
-/* { cerrada, hasta, ultimoTurno }: `cerrada` es true si hoy la sucursal no abre o ya pasó la hora límite de pedidos;
-   `hasta` es esa hora límite ('15:30') y `ultimoTurno` la última hora de recogida ('15:40'). */
-export function ventanaDePedidos(schedule, ahora = new Date()) {
+/* { cerrada, hasta, ultimoTurno, cierre, porCerrar }: `cerrada` es true si hoy la sucursal no abre o ya pasó la
+   hora límite de pedidos (a esa hora exacta todavía se aceptan si hay cocinado); `hasta` es esa hora límite
+   ('15:40'), `ultimoTurno` la última hora de recogida ('16:00') y `porCerrar` avisa que falta poco para cerrar. */
+export function ventanaDePedidos(schedule, conCocina = false, ahora = new Date()) {
   const horarioDia = Array.isArray(schedule) ? schedule.find(h => h.dia === DIAS_ES[ahora.getDay()]) : null
-  if (horarioDia && !horarioDia.activo) return { cerrada: true, hasta: null, ultimoTurno: null }
+  if (horarioDia && !horarioDia.activo) return { cerrada: true, hasta: null, ultimoTurno: null, cierre: null, porCerrar: false }
   const cierre = aMinutos(horarioDia?.cierre?.slice(0, 5) || CIERRE_POR_OMISION)
-  const hasta = cierre - MARGEN_PEDIDOS_MIN
+  const hasta = cierre - (conCocina ? MARGEN_PEDIDOS_COCINA_MIN : MARGEN_PEDIDOS_MIN)
+  const minutos = ahora.getHours() * 60 + ahora.getMinutes()
   return {
-    cerrada: ahora.getHours() * 60 + ahora.getMinutes() >= hasta,
+    cerrada: conCocina ? minutos > hasta : minutos >= hasta,
     hasta: aHHMM(hasta),
-    ultimoTurno: aHHMM(cierre - MARGEN_ULTIMO_TURNO_MIN),
+    ultimoTurno: aHHMM(conCocina ? cierre : cierre - MARGEN_ULTIMO_TURNO_MIN),
+    cierre: aHHMM(cierre),
+    porCerrar: minutos >= cierre - AVISO_CIERRE_MIN && minutos < cierre,
   }
 }
 
@@ -47,14 +58,14 @@ export function obtenerCocFinEfectivo(cocFin, cocFinSabado) {
    de ahora + la ventana de preparación del carrito, acotados al horario
    de apertura de la sucursal y, si el pedido lleva cocinados, al rango de
    cocción configurado para esa sucursal. */
-export function generarHorariosDisponibles(carrito, schedule = null, cocInicio = null, cocFin = null, cocFinSabado = null) {
+export function generarHorariosDisponibles(carrito, schedule = null, cocInicio = null, cocFin = null, cocFinSabado = null, conCocina = false) {
   const ahora = new Date()
   const nombreDia = DIAS_ES[ahora.getDay()]
   const horarioDia = schedule?.find(h => h.dia === nombreDia)
 
   if (horarioDia && !horarioDia.activo) return []
 
-  const ventana = ventanaDePedidos(schedule, ahora)
+  const ventana = ventanaDePedidos(schedule, conCocina, ahora)
   if (ventana.cerrada) return []
 
   const apertura = horarioDia?.apertura?.slice(0, 5) || '10:00'
@@ -88,7 +99,12 @@ export function generarHorariosDisponibles(carrito, schedule = null, cocInicio =
   const horarios = []
   const limite = minutosCocFin != null ? Math.min(minutosCierre, minutosCocFin) : minutosCierre
   for (let m = minutosInicio; m <= limite; m += 10) {
-    horarios.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
+    horarios.push(aHHMM(m))
+  }
+  // Cerca del cierre los 40 min de un cocinado ya no caben: con cocinado se ofrece la última hora mientras falte
+  // al menos el mínimo de preparación (pidiendo a las 3:40 se recoge a las 4:00).
+  if (horarios.length === 0 && conCocina && minutosActuales + PREPARACION_MINIMA <= limite) {
+    horarios.push(aHHMM(limite))
   }
   return horarios
 }
