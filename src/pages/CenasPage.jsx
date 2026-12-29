@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icono from '../Components/Icono.jsx'
-import { CENAS, CONDICIONES, useSucursalesCenas, usePreciosCatalogo, enlaceWhatsapp, mensajeReserva } from '../data/cenas.js'
+import { CENAS, CONDICIONES, cenasVisibles, useSucursalesCenas, usePreciosCatalogo, enlaceWhatsapp, mensajeReserva } from '../data/cenas.js'
 import { registrarEvento, registrarVisitaUnaVez } from '../data/medicion.js'
 import { skinActivo } from '../data/skin.js'
 import '../styles/skinAnioNuevo.css'
@@ -25,6 +25,20 @@ export default function CenasPage() {
   }
 
   useEffect(() => { document.title = 'Cenas de Año Nuevo · Casa del Pollo'; registrarVisitaUnaVez() }, [])
+
+  // Terminada la temporada (visibleHasta o activa en data/cenas.js) la página ya no ofrece reservar.
+  if (!cenasVisibles()) return (
+    <div className="v2-shell-root cn-root">
+      <main className="cn-cuerpo">
+        <section className="cn-intro">
+          <p className="cn-sobre">Casa del Pollo · El pollo de casa</p>
+          <h1>Gracias por celebrar con nosotros</h1>
+          <p>Las cenas de temporada ya cerraron. Nos vemos en la próxima.</p>
+          <a className="cn-boton" href={BASE}>Ir a la tienda</a>
+        </section>
+      </main>
+    </div>
+  )
 
   return (
     <div className={`v2-shell-root cn-root${skin === 'anionuevo' ? ' skin-anionuevo' : ''}`}>
